@@ -3,9 +3,21 @@ Models for product metadata.
 """
 
 import logging
+from collections.abc import (
+    Collection,
+    Hashable,
+    Iterable,
+    MutableSequence,
+    Sequence,
+)
 from enum import StrEnum
 from itertools import zip_longest
-from typing import Any, TypeVar, cast, final
+from typing import (
+    Any,
+    cast,
+    final,
+    overload,
+)
 
 from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy.orm import (
@@ -16,7 +28,7 @@ from sqlalchemy.orm import (
     validates,
 )
 from sqlalchemy.sql.elements import KeyedColumnElement
-from typing_extensions import override
+from typing_extensions import TypeVar, override
 
 from .base import GTIN, Base, Price, Quantity
 from .shop import Shop
@@ -39,6 +51,124 @@ class Indicator(StrEnum):
     MAXIMUM = "maximum"
 
 
+class Match:  # pylint: disable=too-few-public-methods
+    """
+    Model that matches a field of a product.
+    """
+
+
+MT = TypeVar("MT", bound=Match, default=Match)
+
+
+class MatchList(MutableSequence[MT]):
+    """
+    Unique list of match models.
+    """
+
+    __emulates__: type[Collection[MT]] = list
+
+    def __init__(
+        self,
+        items: Sequence[MT] = (),
+        *,
+        unique_by: tuple[str, ...],
+        discriminators: tuple[str, ...] = (),
+    ) -> None:
+        super().__init__()
+        self._unique_by: tuple[str, ...] = unique_by
+        self._discriminators: tuple[str, ...] = discriminators
+        self._keys: set[tuple[Hashable, ...]] = set()
+        self._items: list[MT] = []
+
+        for item in items:
+            self.append(item)
+
+    def _key(self, item: MT) -> tuple[Hashable, ...]:
+        key = tuple(getattr(item, attr) for attr in self._unique_by)
+        if self._discriminators and set(key) == {None}:
+            key = tuple(getattr(item, attr) for attr in self._discriminators)
+
+        return key
+
+    def _key_slice(self, index: int | slice) -> set[tuple[Hashable, ...]]:
+        match self._items[index]:
+            case Match() as model:
+                existing = [model]
+            case other:
+                existing = other
+
+        return {self._key(model) for model in existing}
+
+    @overload
+    def __getitem__(self, index: int) -> MT: ...
+    @overload
+    def __getitem__(self, index: slice) -> MutableSequence[MT]: ...
+    @override
+    def __getitem__(self, index: int | slice) -> MT | MutableSequence[MT]:
+        return self._items[index]
+
+    @overload
+    def __setitem__(self, index: int, value: MT) -> None: ...
+    @overload
+    def __setitem__(self, index: slice, value: Iterable[MT]) -> None: ...
+    @override
+    def __setitem__(self, index: int | slice, value: MT | Iterable[MT]) -> None:
+        self.replace(index, value)
+
+    def replace(self, index: int | slice, value: MT | Iterable[MT]) -> None:
+        """
+        Replace existing items in the list with new values, taking into account
+        the existing keys that would not be replaced.
+        """
+
+        values = [value] if isinstance(value, Match) else list(value)
+        self._keys -= self._key_slice(index)
+
+        new_values: list[MT] = []
+        for item in values:
+            key = self._key(item)
+            if key not in self._keys:
+                self._keys.add(key)
+                new_values.append(item)
+
+        match index:
+            case int():
+                self._items[index : index + 1] = new_values
+            case _:
+                self._items[index] = new_values
+
+    @overload
+    def __delitem__(self, index: int) -> None: ...
+    @overload
+    def __delitem__(self, index: slice) -> None: ...
+    @override
+    def __delitem__(self, index: int | slice) -> None:
+        self._keys -= self._key_slice(index)
+        del self._items[index]
+
+    @override
+    def __len__(self) -> int:
+        return len(self._items)
+
+    @override
+    def insert(self, index: int, value: MT) -> None:
+        key = self._key(value)
+        if key not in self._keys:
+            self._keys.add(key)
+            self._items.insert(index, value)
+
+    @override
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, (list, MatchList)):
+            return list(self) == other
+
+        return False
+
+    @override
+    def __repr__(self) -> str:
+        return repr(self._items)
+
+
 @final
 class Product(Base):
     # pylint: disable=too-many-instance-attributes
@@ -59,6 +189,7 @@ class Product(Base):
         passive_deletes=True,
         lazy="selectin",
         order_by="LabelMatch.id",
+        collection_class=lambda: MatchList["LabelMatch"](unique_by=("name",)),
     )
     prices: Relationship[list["PriceMatch"]] = relationship(
         back_populates="product",
@@ -66,6 +197,9 @@ class Product(Base):
         passive_deletes=True,
         lazy="selectin",
         order_by="PriceMatch.id",
+        collection_class=lambda: MatchList["PriceMatch"](
+            unique_by=("indicator",), discriminators=("value",)
+        ),
     )
     discounts: Relationship[list["DiscountMatch"]] = relationship(
         back_populates="product",
@@ -73,6 +207,9 @@ class Product(Base):
         passive_deletes=True,
         lazy="selectin",
         order_by="DiscountMatch.id",
+        collection_class=lambda: MatchList["DiscountMatch"](
+            unique_by=("label",)
+        ),
     )
 
     # Descriptors
@@ -563,12 +700,6 @@ class Product(Base):
             f"volume={volume!r}, alcohol={self.alcohol!r}, "
             f"sku={self.sku!r}, gtin={self.gtin!r}{sub_range})"
         )
-
-
-class Match:  # pylint: disable=too-few-public-methods
-    """
-    Model that matches a field of a product.
-    """
 
 
 @final

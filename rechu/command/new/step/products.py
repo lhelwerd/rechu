@@ -242,7 +242,9 @@ class Products(DatabaseStep):
     def _remove_previous(self, existing: bool) -> None:
         if self.receipt.products:
             product = self.receipt.products[-1].product
-            LOGGER.info("Removing previous product: %r", product)
+            LOGGER.info(
+                "Removing previous product: %r", self.receipt.products[-1]
+            )
             self.receipt.products[-1:] = []
             if product is not None and not existing:
                 LOGGER.info("Removing new product metadata: %r", product)

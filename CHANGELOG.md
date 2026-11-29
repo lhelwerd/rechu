@@ -28,6 +28,9 @@ and we adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Product metadata that is being created with duplicate matchers (label names, 
+  prices with the same indicator or value and discount labels) no longer cause 
+  constraint violations
 - Avoid errors when products with clashing matchers (labels/prices/discounts) or 
   identifiers are read from the YAML inventory files to update the database, 
   which could also lead to deleting some of the candidate products from the 

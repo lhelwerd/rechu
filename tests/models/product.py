@@ -4,12 +4,18 @@ Tests for product metadata model.
 
 import unittest
 from itertools import zip_longest
-from typing import final
+from typing import cast, final
 
 from typing_extensions import override
 
 from rechu.models.base import Origin, Price, Quantity
-from rechu.models.product import DiscountMatch, LabelMatch, PriceMatch, Product
+from rechu.models.product import (
+    DiscountMatch,
+    LabelMatch,
+    MatchList,
+    PriceMatch,
+    Product,
+)
 
 from ..database import DatabaseTestCase
 
@@ -611,6 +617,156 @@ class ProductTest(DatabaseTestCase):
             session.add(self.product)
             session.flush()
         self.assertEqual(self.product.origin, Origin.DATABASE)
+
+
+@final
+class MatchListTest(unittest.TestCase):
+    """
+    Tests for unique list of match models.
+    """
+
+    @override
+    def setUp(self) -> None:
+        super().setUp()
+        self.labels = [LabelMatch(name="foo"), LabelMatch(name="bar")]
+        self.product = Product(shop="id", labels=self.labels)
+        self.duplicate = [
+            LabelMatch(name="foo"),
+            LabelMatch(name="bar"),
+            LabelMatch(name="foo"),
+        ]
+        self.dupe = Product(shop="id", labels=self.duplicate)
+
+    def test_eq(self) -> None:
+        """
+        Test creating the match list and comparing against other lists.
+        """
+
+        self.assertEqual(self.product.labels, self.labels)
+        # Adheres to the contract of not comparing against other sequence types
+        self.assertNotEqual(self.product.labels, tuple(self.labels))
+        self.assertEqual(self.dupe.labels, self.duplicate[0:2])
+
+        for prices, full in [
+            (
+                [
+                    PriceMatch(value=Price("1.23")),
+                    PriceMatch(value=Price("4.56")),
+                ],
+                True,
+            ),
+            (
+                [
+                    PriceMatch(value=Price("1.23")),
+                    PriceMatch(value=Price("1.23")),
+                ],
+                False,
+            ),
+            (
+                [
+                    PriceMatch(value=Price("1.23"), indicator="2026"),
+                    PriceMatch(value=Price("1.23"), indicator="2025"),
+                ],
+                True,
+            ),
+            (
+                [
+                    PriceMatch(value=Price("1.23"), indicator="2026"),
+                    PriceMatch(value=Price("4.56"), indicator="2026"),
+                ],
+                False,
+            ),
+        ]:
+            product = Product(shop="id", prices=prices)
+            if full:
+                self.assertEqual(product.prices, prices)
+            else:
+                self.assertEqual(product.prices, [prices[0]])
+
+    def test_getitem(self) -> None:
+        """
+        Test retrieving an item from the match list.
+        """
+
+        self.assertEqual(self.product.labels[1], self.labels[1])
+        self.assertEqual(
+            self.dupe.labels[0:3],
+            self.duplicate[0:2],
+        )
+
+        with self.assertRaises(IndexError):
+            _ = self.dupe.labels[2]
+
+    def test_setitem(self) -> None:
+        """
+        Test changing items in the match list.
+        """
+
+        new = LabelMatch(name="baz")
+        self.product.labels[1] = new
+        self.assertNotEqual(self.product.labels, self.labels)
+        self.assertEqual(
+            self.product.labels,
+            [self.labels[0], new],
+        )
+
+        cast(MatchList[LabelMatch], cast(object, self.dupe.labels)).replace(
+            slice(2, 4), [LabelMatch(name="foo"), LabelMatch(name="bar")]
+        )
+        self.assertEqual(self.dupe.labels, self.duplicate[0:2])
+
+        with self.assertRaises(IndexError):
+            self.dupe.labels[2] = LabelMatch(name="never")
+
+    def test_insert(self) -> None:
+        """
+        Test adding items into the match list.
+        """
+
+        new = LabelMatch(name="baz")
+        self.product.labels.insert(1, new)
+        self.assertNotEqual(self.product.labels, self.labels)
+        self.assertEqual(
+            self.product.labels,
+            [self.labels[0], new, self.labels[1]],
+        )
+
+        self.dupe.labels.insert(0, LabelMatch(name="bar"))
+        self.assertEqual(self.dupe.labels, self.duplicate[0:2])
+
+    def test_delitem(self) -> None:
+        """
+        Test removing items in the match list.
+        """
+
+        del self.product.labels[1]
+        self.assertNotEqual(self.product.labels, self.labels)
+        self.assertEqual(self.product.labels, [self.labels[0]])
+        # The removed matcher can be added again.
+        self.product.labels.append(self.labels[1])
+        self.assertEqual(self.product.labels, self.labels)
+
+        del self.dupe.labels[0:2]
+        self.assertEqual(self.dupe.labels, [])
+
+        with self.assertRaises(IndexError):
+            del self.dupe.labels[2]
+
+    def test_len(self) -> None:
+        """
+        Test retrieving the length of the match list.
+        """
+
+        self.assertEqual(len(self.product.labels), 2)
+        self.assertEqual(len(self.dupe.labels), 2)
+
+    def test_repr(self) -> None:
+        """
+        Test the string representation of the match list.
+        """
+
+        self.assertEqual(repr(self.product.labels), "['foo', 'bar']")
+        self.assertEqual(repr(self.dupe.labels), "['foo', 'bar']")
 
 
 class LabelMatchTest(unittest.TestCase):
