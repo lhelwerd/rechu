@@ -48,7 +48,7 @@ class InputSourceTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertEqual(self.input.get_input("foo", str, "test"), "")
+            _ = (self.input.get_input("foo", str, "test"),)
 
     def test_get_date(self) -> None:
         """
@@ -56,7 +56,7 @@ class InputSourceTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(self.input.get_date())
+            _ = self.input.get_date()
 
     def test_get_output(self) -> None:
         """
@@ -64,7 +64,7 @@ class InputSourceTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(self.input.get_output())
+            _ = self.input.get_output()
 
     def test_get_error_output(self) -> None:
         """
@@ -72,7 +72,7 @@ class InputSourceTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(self.input.get_error_output())
+            _ = self.input.get_error_output()
 
     def test_get_completion(self) -> None:
         """
@@ -80,7 +80,7 @@ class InputSourceTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(self.input.get_completion("foo", 0))
+            _ = self.input.get_completion("foo", 0)
 
 
 class PromptTest(unittest.TestCase):

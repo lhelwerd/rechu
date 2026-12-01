@@ -16,13 +16,13 @@ ERROR_FILTER = re.compile(r"\d\.\d\d? is not a multiple of 0\.01")
 
 
 def _parse_error(
-    schema: str,
+    schema: Path,
     rules: dict[str, Rule],
     issues: list[Issue],
     error: Error | ParseError,
     root: Path,
 ) -> None:
-    if schema == "schema/receipt.json" and ERROR_FILTER.match(error["message"]):
+    if schema.stem == "receipt.json" and ERROR_FILTER.match(error["message"]):
         return
 
     try:
@@ -95,12 +95,13 @@ def main(argv: list[str]) -> int:
         print(f"Usage: {usage}", file=sys.stderr)
         return 1
 
-    schema = argv[0]
-    root = (
-        Path(argv[1])
-        if len(argv) > 1
-        else Path(__file__).resolve().parent.parent
-    )
+    schema = Path(argv[0]).resolve()
+    contain_root = Path(__file__).resolve().parent.parent
+    if not schema.is_relative_to(contain_root):
+        print(f"{schema} must be within {contain_root}", file=sys.stderr)
+        return 1
+
+    root = Path(argv[1]) if len(argv) > 1 else contain_root
     report: SchemaReport
     try:
         report = cast(SchemaReport, json.load(sys.stdin))
@@ -111,7 +112,7 @@ def main(argv: list[str]) -> int:
         )
         report = {
             "status": "fail",
-            "parse_errors": [{"filename": schema, "message": ""}],
+            "parse_errors": [{"filename": str(schema), "message": ""}],
         }
 
     rules: dict[str, Rule] = {}

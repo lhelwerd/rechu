@@ -159,7 +159,7 @@ class ReceiptReaderTest(unittest.TestCase):
                     self.assertEqual(receipt.discounts[index].position, index)
 
         with self.assertRaises(StopIteration):
-            self.assertIsNone(next(generator))
+            _ = next(generator)
 
     def test_parse_invalid(self) -> None:
         """
@@ -181,7 +181,7 @@ class ReceiptReaderTest(unittest.TestCase):
                 reader = ReceiptReader(path)
                 with path.open("r", encoding="utf-8") as file:
                     with self.assertRaisesRegex(TypeError, pattern):
-                        self.assertIsNone(next(reader.parse(file)))
+                        _ = next(reader.parse(file))
 
 
 @final

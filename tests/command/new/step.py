@@ -45,7 +45,7 @@ class StepTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(self.step.run())
+            _ = self.step.run()
 
     def test_description(self) -> None:
         """
@@ -53,4 +53,4 @@ class StepTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertEqual(self.step.description, "")
+            _ = self.step.description

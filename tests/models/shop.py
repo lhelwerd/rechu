@@ -115,7 +115,7 @@ class ShopTest(unittest.TestCase):
         self.assertFalse(self.shop.merge(self.other))
 
         with self.assertRaisesRegex(ValueError, "shops must have the same key"):
-            self.assertFalse(self.shop.merge(self.inv))
+            _ = self.shop.merge(self.inv)
 
         self.assertFalse(
             self.inv.merge(Shop(key="inv", name="Invalid"), replace=False)

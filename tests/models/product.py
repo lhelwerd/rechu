@@ -343,7 +343,7 @@ class ProductTest(DatabaseTestCase):
         self.assertEqual(brand_more.brand, "foo")
 
         with self.assertRaisesRegex(ValueError, ".*shop.*"):
-            self.assertFalse(self.product.merge(Product(shop="other")))
+            _ = self.product.merge(Product(shop="other"))
 
     def test_merge_price_match(self) -> None:
         """
@@ -797,9 +797,7 @@ class LabelMatchTest(unittest.TestCase):
         self.assertTrue(LabelMatch(name="^baz").is_pattern)
 
         with self.assertRaisesRegex(KeyError, "Expected name input"):
-            self.assertNotEqual(
-                self.label.set_is_pattern("product", "bar"), "bar"
-            )
+            _ = self.label.set_is_pattern("product", "bar")
 
     def test_repr(self) -> None:
         """
@@ -871,9 +869,7 @@ class DiscountMatchTest(unittest.TestCase):
         self.assertTrue(DiscountMatch(label="^zzz").is_pattern)
 
         with self.assertRaisesRegex(KeyError, "Expected label input"):
-            self.assertNotEqual(
-                self.discount.set_is_pattern("product", "bar"), "bar"
-            )
+            _ = self.discount.set_is_pattern("product", "bar")
 
     def test_repr(self) -> None:
         """

@@ -91,9 +91,7 @@ class ShopsTest(DatabaseTestCase):
             self.assertEqual(list(inventory.values()), [self.shops])
 
             with self.assertRaises(ValueError):
-                self.assertIsNone(
-                    Shops.select(session, selectors=[{"name": "Inventory"}])
-                )
+                _ = Shops.select(session, selectors=[{"name": "Inventory"}])
 
     def test_read(self) -> None:
         """
@@ -107,7 +105,7 @@ class ShopsTest(DatabaseTestCase):
         self.assertEqual(len(next(iter(inventory.values()))), 2)
 
         with self.assertRaises(ValueError):
-            self.assertIsNone(Shops.read(selectors=[{"name": "Inventory"}]))
+            _ = Shops.read(selectors=[{"name": "Inventory"}])
 
         Settings.clear()
 
@@ -421,4 +419,4 @@ class ShopsTest(DatabaseTestCase):
         with self.assertRaisesRegex(
             TypeError, "Cannot construct empty Shop metadata"
         ):
-            self.assertIsNone(self.inventory.find(("some", "other", "key")))
+            _ = self.inventory.find(("some", "other", "key"))

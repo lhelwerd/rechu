@@ -72,9 +72,7 @@ class MeasurableTestCase(unittest.TestCase, Generic[MeasurableT]):
         with self.assertRaisesRegex(
             TypeError, "Could not convert to measurable object"
         ):
-            self.assertNotIsInstance(
-                Measurement(bad[0]) + Measurement(bad[1]), Measurement
-            )
+            _ = Measurement(bad[0]) + Measurement(bad[1])
 
     def test_eq(self) -> None:
         """
