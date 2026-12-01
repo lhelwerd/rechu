@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path("..", "..").resolve()))
 project = "Receipt cataloging hub"
 project_copyright = "2024-2026, Leon Helwerda"
 author = "Leon Helwerda"
-release = "0.0.3"
+release = "0.0.4"
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
