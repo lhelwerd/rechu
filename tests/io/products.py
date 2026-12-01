@@ -179,6 +179,20 @@ class ProductsReaderTest(unittest.TestCase):
             self.assertEqual(products[0].gtin, GTIN(555555_555555))
             self.assertEqual(products[1].gtin, GTIN(int("12345671234567", 8)))
 
+    def test_parse_duplicate(self) -> None:
+        """
+        Test parsing an open file with duplicate matchers.
+        """
+
+        path = Path("samples/product-duplicate.yml")
+        with path.open("r", encoding="utf-8") as file:
+            index = -1
+            for index, product in enumerate(ProductsReader(path).parse(file)):
+                with self.subTest(product=index):
+                    self._check_product_range(product, EXPECTED[index])
+
+            self.assertEqual(index, len(EXPECTED) - 1)
+
 
 @final
 class ProductsWriterTest(unittest.TestCase):

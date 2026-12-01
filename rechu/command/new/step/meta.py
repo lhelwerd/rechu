@@ -794,7 +794,14 @@ class ProductMeta(DatabaseStep):
             attrs[MATCHERS[key].key] = value
             matcher = MATCHERS[key].model(**attrs)
             matchers = cast(list[Match], getattr(product, f"{key}s"))
+            count = len(matchers)
             matchers.append(matcher)
+            if count >= len(matchers):
+                LOGGER.warning(
+                    "Could not add %s %r: unique constraint violated",
+                    key,
+                    matcher,
+                )
         else:
             setattr(product, key, value)
 

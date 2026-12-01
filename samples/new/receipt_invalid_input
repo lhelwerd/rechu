@@ -57,6 +57,9 @@ price               # Metadata key
 price               # Metadata key
 0.02                # Price (negative to clear field)
                     # Indicator
+price               # Metadata key
+0.01                # Price (negative to clear field)
+2024                # Indicator
 range               # Metadata key
 edit                # Metadata key
 range               # Metadata key
