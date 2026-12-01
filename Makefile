@@ -119,22 +119,27 @@ build:
 	python -m build
 
 .PHONY: get_version
-get_version: get_toml_version get_init_version get_sonar_version get_changelog_version get_docs_version
-	if [ "${TOML_VERSION}" != "${INIT_VERSION}" ] || [ "${TOML_VERSION}" != "${SONAR_VERSION}" ] || [ "${TOML_VERSION}" != "${CHANGELOG_VERSION}" ] || [ "${TOML_VERSION}" != "${DOCS_VERSION}" ]; then \
+get_version: get_pyproject_version get_lock_version get_init_version get_sonar_version get_changelog_version get_docs_version
+	if [ "${PYPROJECT_VERSION}" != "${LOCK_VERSION}" ] || [ "${PYPROJECT_VERSION}" != "${INIT_VERSION}" ] || [ "${PYPROJECT_VERSION}" != "${SONAR_VERSION}" ] || [ "${PYPROJECT_VERSION}" != "${CHANGELOG_VERSION}" ] || [ "${PYPROJECT_VERSION}" != "${DOCS_VERSION}" ]; then \
 		echo "Version mismatch"; \
 		exit 1; \
 	fi
-	$(eval VERSION=$(TOML_VERSION))
+	$(eval VERSION=$(PYPROJECT_VERSION))
 
 .PHONY: get_init_version
 get_init_version:
 	$(eval INIT_VERSION=v$(shell grep __version__ $(SOURCES)/__init__.py | sed -E "s/__version__ = .([0-9.]+)./\\1/"))
 	$(info Version in __init__.py: $(INIT_VERSION))
 
-.PHONY: get_toml_version
-get_toml_version:
-	$(eval TOML_VERSION=v$(shell grep "^version" pyproject.toml | sed -E "s/version = .([0-9.]+)./\\1/"))
-	$(info Version in pyproject.toml: $(TOML_VERSION))
+.PHONY: get_pyproject_version
+get_pyproject_version:
+	$(eval PYPROJECT_VERSION=v$(shell grep "^version" pyproject.toml | sed -E "s/version = .([0-9.]+)./\\1/"))
+	$(info Version in pyproject.toml: $(PYRPOJECT_VERSION))
+
+.PHONY: get_lock_version
+get_lock_version:
+	$(eval LOCK_VERSION=v$(shell grep -A1 "^name = .rechu." uv.lock | grep "^version" | sed -E "s/version = .([0-9.]+)./\\1/"))
+	$(info Version in uv.lock: $(LOCK_VERSION))
 
 .PHONY: get_sonar_version
 get_sonar_version:
