@@ -67,9 +67,7 @@ class InventoryTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(
-                TestInventory.spread([TestEntity(id=1), TestEntity(id=2)])
-            )
+            _ = TestInventory.spread([TestEntity(id=1), TestEntity(id=2)])
 
     def test_select(self) -> None:
         """
@@ -77,7 +75,7 @@ class InventoryTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(TestInventory.select(MagicMock()))
+            _ = TestInventory.select(MagicMock())
 
     def test_read(self) -> None:
         """
@@ -85,7 +83,7 @@ class InventoryTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(TestInventory.read())
+            _ = TestInventory.read()
 
     def test_get_writers(self) -> None:
         """
@@ -110,7 +108,7 @@ class InventoryTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(self.inventory.merge_update(MagicMock()))
+            _ = self.inventory.merge_update(MagicMock())
 
     def test_find(self) -> None:
         """
@@ -118,4 +116,4 @@ class InventoryTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(self.inventory.find(""))
+            _ = self.inventory.find("")

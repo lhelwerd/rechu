@@ -905,19 +905,19 @@ class ProductMatcherTest(DatabaseTestCase):
         with self.assertRaisesRegex(
             TypeError, "Cannot construct empty Product metadata"
         ):
-            self.assertIsNone(matcher.find_map("oops"))
+            _ = matcher.find_map("oops")
         with self.assertRaisesRegex(
             TypeError, "Cannot construct empty Product metadata"
         ):
-            self.assertIsNone(matcher.find_map(("some", ("other", "value"))))
+            _ = matcher.find_map(("some", ("other", "value")))
         with self.assertRaisesRegex(
             TypeError, "Cannot construct empty Product metadata"
         ):
-            self.assertIsNone(matcher.find_map((MapKey.MAP_MATCH,)))
+            _ = matcher.find_map((MapKey.MAP_MATCH,))
         with self.assertRaisesRegex(
             TypeError, "Cannot construct empty Product metadata"
         ):
-            self.assertIsNone(matcher.find_map((MapKey.MAP_SKU, ("shop",))))
+            _ = matcher.find_map((MapKey.MAP_SKU, ("shop",)))
 
         with self.database as session:
             matcher.load_map(session)

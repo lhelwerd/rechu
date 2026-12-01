@@ -56,6 +56,7 @@ class DatabaseTestCase(SettingsTestCase):
     @override
     def tearDown(self) -> None:
         super().tearDown()
+        self.database.clear()
         self.database.drop_schema()
         self.database.close()
         self.database.engine.dispose()
@@ -155,7 +156,7 @@ class DatabaseTest(DatabaseTestCase):
         self.database.drop_schema()
         with self.assertRaisesRegex(DatabaseError, "receipt"):
             with self.database as session:
-                self.assertNotEqual(list(session.scalars(select(Receipt))), [])
+                _ = list(session.scalars(select(Receipt)))
 
     def test_get_alembic_config(self) -> None:
         """

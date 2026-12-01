@@ -149,7 +149,7 @@ class AlembicTest(DatabaseTestCase):
             )
             self.assertIsNotNone(session.scalars(select(Receipt)).first())
 
-    def test_upgrade_offline(self) -> None:
+    def test_upgrade_offline_sqlite(self) -> None:
         """
         Test generating offline upgrade migration SQL scripts.
         """
@@ -160,17 +160,25 @@ class AlembicTest(DatabaseTestCase):
         alembic = Alembic()
         alembic.args = ["upgrade", "--sql", "base:head"]
 
-        with patch_settings(
-            {"RECHU_DATABASE_URI": "sqlite+pysqlite:///mock.db"}
-        ):
-            with self.assertRaises(SystemExit):
-                with patch("sys.stdout", new_callable=StringIO) as stdout:
+        mock_db_uri = "sqlite+pysqlite:///mock.db"
+        with patch_settings({"RECHU_DATABASE_URI": mock_db_uri}):
+            with patch("sys.stdout", new_callable=StringIO) as stdout:
+                with self.assertRaises(SystemExit):
                     alembic.run()
-                    self.assertIn(
-                        "Offline mode not supported for SQLite", stdout
-                    )
+                self.assertIn(
+                    "Offline mode not supported for SQLite", stdout.getvalue()
+                )
 
+    def test_upgrade_offline_postgresql(self) -> None:
+        """
+        Test generating offline upgrade migration SQL scripts.
+        """
+
+        Settings.clear()
         self.database.clear()
+
+        alembic = Alembic()
+        alembic.args = ["upgrade", "--sql", "base:head"]
 
         url = "postgresql+psycopg://"
         engine = create_mock_engine(url, MagicMock())

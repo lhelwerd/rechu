@@ -47,7 +47,7 @@ class MatcherTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(self.matcher.find_candidates(MagicMock()))
+            _ = self.matcher.find_candidates(MagicMock())
 
     def test_filter_duplicate_candidates(self) -> None:
         """
@@ -81,7 +81,7 @@ class MatcherTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertFalse(self.matcher.match(MagicMock(), MagicMock()))
+            _ = self.matcher.match(MagicMock(), MagicMock())
 
     def test_get_keys(self) -> None:
         """
@@ -89,7 +89,7 @@ class MatcherTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(self.matcher.get_keys(MagicMock()))
+            _ = self.matcher.get_keys(MagicMock())
 
     def test_select_candidates(self) -> None:
         """
@@ -97,7 +97,7 @@ class MatcherTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(self.matcher.select_candidates(MagicMock()))
+            _ = self.matcher.select_candidates(MagicMock())
 
     def test_load_map(self) -> None:
         """
@@ -121,21 +121,21 @@ class MatcherTest(unittest.TestCase):
         inventory.
         """
 
-        with self.assertRaises(NotImplementedError):
-            inventories: list[TestInventory] = [
-                TestInventory(
-                    {Path.cwd(): [TestEntity(id=1), TestEntity(id=2)]}
-                ),
-                TestInventory(
-                    {
-                        Path("../samples").resolve(): [],
-                        Path("..").resolve(): [TestEntity(id=3)],
-                    }
-                ),
-                TestInventory({}),
-            ]
-            for inventory in inventories:
+        inventories: list[TestInventory] = [
+            TestInventory({Path.cwd(): [TestEntity(id=1), TestEntity(id=2)]}),
+            TestInventory(
+                {
+                    Path("../samples").resolve(): [],
+                    Path("..").resolve(): [TestEntity(id=3)],
+                }
+            ),
+        ]
+        for inventory in inventories:
+            with self.assertRaises(NotImplementedError):
                 self.matcher.fill_map(inventory)
+
+        # No error raised for empty inventory
+        self.matcher.fill_map(TestInventory({}))
 
     def test_add_map(self) -> None:
         """
@@ -153,7 +153,7 @@ class MatcherTest(unittest.TestCase):
 
         self.matcher.clear_map()
         with self.assertRaises(NotImplementedError):
-            self.assertFalse(self.matcher.discard_map(MagicMock()))
+            _ = self.matcher.discard_map(MagicMock())
 
     def test_check_map(self) -> None:
         """
@@ -174,8 +174,8 @@ class MatcherTest(unittest.TestCase):
         """
 
         with self.assertRaises(TypeError):
-            self.assertIsNone(self.matcher.find_map(""))
+            _ = self.matcher.find_map("")
 
         self.matcher.clear_map()
         with self.assertRaises(TypeError):
-            self.assertIsNone(self.matcher.find_map("missing"))
+            _ = self.matcher.find_map("missing")

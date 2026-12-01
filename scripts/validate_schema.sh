@@ -86,7 +86,7 @@ check() {
         output=$(check-jsonschema $args $files 2>&1 |
             grep -v "\d.\d\d\? is not a multiple of 0.01" |
             sed -e "$ s/^Schema validation errors were encountered.$//")
-        if [ "$output" = "" ]; then
+        if [[ "$output" = "" ]]; then
             echo "${green}ok${off} -- validation done"
             code=0
         else

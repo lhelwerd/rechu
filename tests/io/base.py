@@ -57,7 +57,7 @@ class ReaderTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(next(self.reader.read()))
+            _ = next(self.reader.read())
 
     def test_parse(self) -> None:
         """
@@ -65,7 +65,7 @@ class ReaderTest(unittest.TestCase):
         """
 
         with self.assertRaises(NotImplementedError):
-            self.assertIsNone(self.reader.parse(StringIO("")))
+            _ = self.reader.parse(StringIO(""))
 
 
 @final

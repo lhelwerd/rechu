@@ -87,7 +87,7 @@ class ShopsReaderTest(unittest.TestCase):
                 reader = ShopsReader(path)
                 with path.open("r", encoding="utf-8") as file:
                     with self.assertRaisesRegex(TypeError, pattern):
-                        self.assertIsNone(next(reader.parse(file)))
+                        _ = next(reader.parse(file))
 
 
 @final
